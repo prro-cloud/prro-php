@@ -35,6 +35,7 @@ use PrroCloud\Prro\Input\ServiceReceipt;
 use PrroCloud\Prro\Input\SettlementReceipt;
 use PrroCloud\Prro\Input\StornoOriginal;
 use PrroCloud\Prro\Input\StornoReceipt;
+use PrroCloud\Prro\Model\PriceTier;
 use PrroCloud\Prro\Money\Amount;
 use PrroCloud\Prro\Service\InvoicesService;
 use PrroCloud\Prro\Testing\MockTransport;
@@ -169,6 +170,12 @@ final class ServicesTest extends TestCase
                 price: '65.00',
                 discount: new Discount(sum: '5.00', percent: '10'),
                 exciseLabels: ['AAAA1234'],
+            ), new ReceiptItem(
+                name: 'Смартфон',
+                quantity: 1,
+                price: '9999.00',
+                uktzed: '8517130000',
+                imei: ['490154203237518', '356938035643809'],
             )],
             payments: [new Payment(
                 type: PaymentType::Card,
@@ -187,6 +194,7 @@ final class ServicesTest extends TestCase
             '"original":{"fiscal_number":"7466800082","date":"2026-09-01"}',
             '"discount":{"sum":"5.00","percent":"10"}',
             '"excise_labels":["AAAA1234"]',
+            '"uktzed":"8517130000","imei":["490154203237518","356938035643809"]',
             '"card":{"transaction_date":"2026-09-03T18:10:00Z","auth_code":"123456"}',
             '"rounding_step":"0.10"',
         ] as $part) {
@@ -408,11 +416,17 @@ final class ServicesTest extends TestCase
         self::assertSame('150000.0000', (string) $u->balance);
         self::assertSame(1200, $u->receipts);
         self::assertSame('50.0000', (string) $u->tariff->pricePerReceipt);
+        self::assertSame(
+            [[1000, '40.0000'], [5000, '30.0000']],
+            array_map(static fn(PriceTier $t): array => [$t->aboveReceipts, (string) $t->price], $u->tariff->priceTiers),
+        );
         self::assertSame('2026-08-01', $u->period->to);
 
         [$client, $mock] = $this->stub(200, '{"balance":"0","soft_limit":"0","blocked":true,"period":{"from":"2026-10-01","to":"2026-11-01"},
             "receipts":0,"charged":"0","tariff":{"plan_id":"p1","price_per_receipt":"50"}}');
-        self::assertTrue($client->billing->usage()->blocked);
+        $u = $client->billing->usage();
+        self::assertTrue($u->blocked);
+        self::assertSame([], $u->tariff->priceTiers, 'server before 0.11.0 does not send price_tiers');
         self::assertRequest($mock->lastRequest(), 'GET', '/v1/billing/usage');
     }
 
