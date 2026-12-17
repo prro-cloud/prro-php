@@ -297,6 +297,7 @@ final class ContractTest extends TestCase
         yield 'BillingUsage' => [$schema('BillingUsage'), Model\BillingUsage::class, []];
         yield 'BillingPeriod' => [$schema('BillingUsage', 'properties', 'period'), Model\BillingPeriod::class, []];
         yield 'Tariff' => [$schema('BillingUsage', 'properties', 'tariff'), Model\Tariff::class, []];
+        yield 'PriceTier' => [$schema('PriceTier'), Model\PriceTier::class, []];
         yield 'Invoice' => [$schema('Invoice'), Model\Invoice::class, []];
         yield 'DpsStatus' => [$schema('DPSPulse'), Model\DpsStatus::class, []];
         yield 'DpsTunables' => [$schema('DPSPulse', 'properties', 'tunables'), Model\DpsTunables::class, []];

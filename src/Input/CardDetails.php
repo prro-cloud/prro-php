@@ -28,8 +28,8 @@ final readonly class CardDetails implements \JsonSerializable
      * @param string|null             $deviceId          ідентифікатор платіжного пристрою
      * @param string|null             $epzDetails        замаскований номер картки
      * @param string|null             $authCode          код авторизації
-     * @param Amount|string|null      $commission        комісія еквайра, яку платить платник; у звичайному
-     *                                                   продажу лишається порожньою
+     * @param Amount|string|null      $commission        комісія еквайра, яку еквайр утримав з держателя картки за
+     *                                                   цією оплатою; у звичайному продажу лишається порожньою
      */
     public function __construct(
         #[Json('system_name')] public ?string $systemName = null,
